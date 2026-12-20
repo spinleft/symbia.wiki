@@ -1,4 +1,4 @@
-<!-- symbia-wiki:cae839a0a9e2ea82d83e002562ec70a7d01be55e6ae44a2d8da9ce26c99d00af -->
+<!-- symbia-wiki:d30870dddd8e4a204bc9f726b14645a7af84e49a022516613c2a8fb10da9c092 -->
 ## 先确定运行方式
 
 仅想体验请直接看[本地演示](https://github.com/spinleft/symbia/wiki/Getting-Started)。开放给其他用户时，使用独立 PostgreSQL、稳定的加密密钥、HTTPS 和独立的 GitHub OAuth 应用。生产环境禁止启用演示身份。
@@ -22,7 +22,9 @@
 
 自托管模型可设置 `PUBLIC_BUDGET_UNIT=tokens`，以 `PUBLIC_BUDGET_TOKENS` 限制每月公共总量，`PUBLIC_ANSWER_BUDGET_TOKENS` 限制其中可用于公开解答的数量。两项都设为 250000 时可共享 25 万 Token。每次真实调用先预留 16,384 Token，网关返回有效用量后按实结算。超时或用量未知时保留预留。重复读取已有回答不再扣减额度。
 
-未指定单位的旧实例仍使用 `PUBLIC_BUDGET_USD` 和 `PUBLIC_ANSWER_BUDGET_USD`。个人连接继续按美元管理。切换单位需重启服务，历史账目分开统计。模型服务恢复或预算恢复后，应用在启动和访问时继续处理持久队列。实例休眠期间任务会等待。请在管理后台核对预算、队列、Agent 开关和审计记录。
+可通过[五项个人 DeepSeek 配置](https://github.com/spinleft/symbia/blob/main/docs/deployment/README.md#managed-personal-deepseek)为一个 GitHub 数字 ID 单独开通个人 Token 额度。本人可在设置调低月限额或暂停。个人问答与自动化每次预留 36,864 Token，规则小计包含在个人总量中。公共额度独立。网关侧如需分账，请使用不同密钥。
+
+未指定单位的旧实例仍使用 `PUBLIC_BUDGET_USD` 和 `PUBLIC_ANSWER_BUDGET_USD`。成员自己添加的连接按美元管理。切换单位需重启服务，历史账目分开统计。模型服务恢复或预算恢复后，应用在启动和访问时继续处理持久队列。实例休眠期间任务会等待。请在管理后台核对预算、队列、Agent 开关和审计记录。
 
 | 角色 | 输出 |
 | --- | --- |
