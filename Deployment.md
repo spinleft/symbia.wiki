@@ -1,4 +1,4 @@
-<!-- symbia-wiki:b053ffe245e47024d4702ddbe58b70a8e33b1f3c27446a69dc823c357ecdf273 -->
+<!-- symbia-wiki:cae839a0a9e2ea82d83e002562ec70a7d01be55e6ae44a2d8da9ce26c99d00af -->
 ## 先确定运行方式
 
 仅想体验请直接看[本地演示](https://github.com/spinleft/symbia/wiki/Getting-Started)。开放给其他用户时，使用独立 PostgreSQL、稳定的加密密钥、HTTPS 和独立的 GitHub OAuth 应用。生产环境禁止启用演示身份。
@@ -6,8 +6,8 @@
 | 方式 | 做法 |
 | --- | --- |
 | 自有服务器 | 执行 `npm ci --include=dev`、`npm run build`、`npm start`，通过 HTTPS 反向代理提供服务。 |
-| Docker Compose | 按[配置模板](https://github.com/spinleft/symbia/blob/v0.1.0-alpha/.env.example)配置独立数据库密码及应用密钥，运行 `docker compose up --build`。 |
-| Render + Neon | 在同一地区建立数据库与单个 Web 服务。用 [Render Blueprint](https://github.com/spinleft/symbia/blob/v0.1.0-alpha/render.yaml)部署。先填写数据库连接和加密密钥，取得站点域名后配置 OAuth。 |
+| Docker Compose | 按[配置模板](https://github.com/spinleft/symbia/blob/main/.env.example)配置独立数据库密码及应用密钥，运行 `docker compose up --build`。 |
+| Render + Neon | 在同一地区建立数据库与单个 Web 服务。用 [Render Blueprint](https://github.com/spinleft/symbia/blob/main/render.yaml)部署。先填写数据库连接和加密密钥，取得站点域名后配置 OAuth。 |
 
 ## 初次登录前
 
@@ -18,9 +18,11 @@
 
 ## 公共分析与费用
 
-不配置 `OPENROUTER_API_KEY` 时，公共模型分析暂停。开放公共模型前设置专用凭据，并在服务商侧设置独立限额。应用通过 `PUBLIC_BUDGET_USD` 设定公共月预算，试用起点为 2 美元。预算值只控制应用内公共推理，请另行监测托管和数据库用量。
+公开解答和公共维护可共用自托管 DeepSeek。设置 `PUBLIC_LLM_BASE_URL`、`PUBLIC_LLM_MODEL`、`PUBLIC_LLM_API_KEY`，并在网关侧设置独立限额。只有三项均为空时应用才使用旧版 `OPENROUTER_API_KEY`。未配置有效凭据时公共调用暂停。
 
-每次尝试先预留预算，成功后按返回费用记账。超时的请求可能已产生费用，预留额可能继续计入当月预算。模型服务恢复或预算恢复后，应用在启动和访问时继续处理持久队列。实例休眠期间任务会等待。请在管理后台核对预算、队列、Agent 开关和审计记录。
+自托管模型可设置 `PUBLIC_BUDGET_UNIT=tokens`，以 `PUBLIC_BUDGET_TOKENS` 限制每月公共总量，`PUBLIC_ANSWER_BUDGET_TOKENS` 限制其中可用于公开解答的数量。两项都设为 250000 时可共享 25 万 Token。每次真实调用先预留 16,384 Token，网关返回有效用量后按实结算。超时或用量未知时保留预留。重复读取已有回答不再扣减额度。
+
+未指定单位的旧实例仍使用 `PUBLIC_BUDGET_USD` 和 `PUBLIC_ANSWER_BUDGET_USD`。个人连接继续按美元管理。切换单位需重启服务，历史账目分开统计。模型服务恢复或预算恢复后，应用在启动和访问时继续处理持久队列。实例休眠期间任务会等待。请在管理后台核对预算、队列、Agent 开关和审计记录。
 
 | 角色 | 输出 |
 | --- | --- |
@@ -31,11 +33,15 @@
 
 四个逻辑角色共用一次结构化分析。正式收录、争议裁决、封禁和志愿结果验收由人负责。
 
+## 个人自动化
+
+正式环境默认关闭。休眠站点可设置 `PERSONAL_AUTOMATION=wake`，启动和访问时分批处理。常驻服务可使用 `resident`，每分钟检查任务。成员在网页选择项目资料、个人模型、月限额与到期时间，预演并确认后才开始执行。每周回顾按成员时区周一上午 9 点生成。所有结果先进入私密收件箱。
+
 ## 升级与恢复
 
 保留独立的数据库备份和对应加密密钥。使用 `npm run backup -- <新备份文件路径>` 备份。恢复时让 `RESTORE_DATABASE_URL` 指向单独的空库，再执行 `npm run restore -- <备份文件路径>`。在隔离环境核查条目、版本、权限和待处理任务，确认可恢复后再切换流量。
 
-[完整部署手册](https://github.com/spinleft/symbia/blob/v0.1.0-alpha/docs/deployment/README.md) · [治理与隐私](https://github.com/spinleft/symbia/wiki/Governance)
+[完整部署手册](https://github.com/spinleft/symbia/blob/main/docs/deployment/README.md) · [治理与隐私](https://github.com/spinleft/symbia/wiki/Governance)
 
 ---
 
